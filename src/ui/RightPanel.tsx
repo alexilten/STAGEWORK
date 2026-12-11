@@ -5,7 +5,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { CATALOG } from '../core/catalog';
 import type { SceneGraph } from '../core/engine/scene';
 import { formatArea, formatLength, formatWeight, type DisplayUnits } from '../core/units';
-import { VerificationBadge } from './controls';
+import { LengthControl, NumberControl, VerificationBadge } from './controls';
 import { Icon } from './icons';
 import { ALL_LAYERS, useStore } from './store';
 
@@ -15,10 +15,40 @@ export function RightPanel() {
     <aside className="panel right glass">
       <div className="panel-scroll">
         <Layers />
+        <UnderlayPanel />
         {selection ? <Inspector /> : <Production />}
         <Warnings />
       </div>
     </aside>
+  );
+}
+
+/** alignment and look of the project's underlay model (display only) */
+function UnderlayPanel() {
+  const u = useStore((s) => s.project.underlay);
+  const units = useStore((s) => s.project.units);
+  const edit = useStore((s) => s.edit);
+  const [open, setOpen] = useState(false);
+  if (!u) return null;
+  const off = u.offset ?? [0, 0, 0];
+  const setOff = (i: number, v: number) => edit((p) => { const o = [...(p.underlay!.offset ?? [0, 0, 0])] as [number, number, number]; o[i] = v; p.underlay!.offset = o; }, `underlay.off${i}`);
+  return (
+    <section className={`section ${open ? 'open' : ''}`}>
+      <button className="section-head" onClick={() => setOpen(!open)}>
+        <span className="section-title">Underlay</span>
+        <span className="section-summary">{u.name}</span>
+        <span className="chev"><Icon.chevron /></span>
+      </button>
+      <div className="section-body"><div>
+        <p className="ctl-hint">A see-through reference model to build the design over. Display only: it is not exported and adds nothing to the BOM.</p>
+        <NumberControl label="Opacity" value={Math.round(u.opacity * 100)} min={5} max={100} step={5} suffix="%" onChange={(v) => edit((p) => { p.underlay!.opacity = v / 100; }, 'underlay.opacity')} />
+        <LengthControl label="Move across (X)" units={units} value={off[0]} min={Math.min(-20000, off[0])} max={Math.max(20000, off[0])} step={50} onChange={(v) => setOff(0, v)} />
+        <LengthControl label="Move upstage (Y)" units={units} value={off[1]} min={Math.min(-20000, off[1])} max={Math.max(20000, off[1])} step={50} onChange={(v) => setOff(1, v)} />
+        <LengthControl label="Move up (Z)" units={units} value={off[2]} min={Math.min(-3000, off[2])} max={Math.max(3000, off[2])} step={10} onChange={(v) => setOff(2, v)} />
+        <NumberControl label="Turn" value={u.rotationDeg ?? 0} min={-180} max={180} step={1} suffix="°" onChange={(v) => edit((p) => { p.underlay!.rotationDeg = v; }, 'underlay.rot')} />
+        <button className="text-btn danger" onClick={() => edit((p) => { p.underlay = null; })}>Remove underlay</button>
+      </div></div>
+    </section>
   );
 }
 
@@ -41,6 +71,9 @@ export function LayerList() {
   const layers = useStore((s) => s.layers);
   const toggle = useStore((s) => s.toggleLayer);
   const scene = useStore((s) => s.scene);
+  const underlay = useStore((s) => s.project.underlay);
+  const showUnderlay = useStore((s) => s.showUnderlay);
+  const toggleUnderlay = useStore((s) => s.toggleUnderlay);
   const counts = useMemo(() => {
     const c: Record<string, number> = {};
     for (const o of scene.objects) c[o.system] = (c[o.system] ?? 0) + 1;
@@ -61,6 +94,15 @@ export function LayerList() {
           </li>
         );
       })}
+      {underlay && (
+        <li className={showUnderlay ? '' : 'off'}>
+          <button onClick={toggleUnderlay} title={`${showUnderlay ? 'Hide' : 'Show'} ${underlay.name} (display only: not exported)`}>
+            <span className="eye">{showUnderlay ? <Icon.eye /> : <Icon.eyeOff />}</span>
+            <span className="layer-name">Underlay</span>
+            <span className="layer-meta">model</span>
+          </button>
+        </li>
+      )}
     </ul>
   );
 }

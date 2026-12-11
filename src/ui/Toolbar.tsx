@@ -4,6 +4,7 @@ import { parseProject } from '../core/schema';
 import { export3dm, exportBom, exportDimensionScript, exportDxfFile, exportFbxFile, exportGlbFile, exportProject, exportStepFile, loadRhino } from '../export/browser';
 import { getCatalogItem, type LedCabinet } from '../core/catalog';
 import { PresetPicker } from './PresetPicker';
+import { ProjectsPicker } from './ProjectsPicker';
 import { Segmented } from './controls';
 import { Icon } from './icons';
 import { MediaButton } from './MediaButton';
@@ -71,6 +72,7 @@ export function Toolbar({ onToast }: { onToast: (msg: string) => void }) {
       </div>
       <div className="tb-group">
         <PresetPicker onToast={onToast} />
+        <ProjectsPicker onToast={onToast} />
         <MediaButton onToast={onToast} />
         <ShowButton />
         <span className="tb-sep" />

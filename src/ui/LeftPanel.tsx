@@ -1,5 +1,5 @@
 import { CHAIRS, DECK_SYSTEMS, FIXTURES, LED_CABINETS, SPEAKERS, getCatalogItem, type DeckSystem, type LedCabinet, type Speaker } from '../core/catalog';
-import { SEAT_COUNT } from '../core/engine/seating';
+import { FAN_DEG, SEAT_COUNT } from '../core/engine/seating';
 import { C_VALUE } from '../core/engine/audience';
 import { ROOFS } from '../core/engine/structure';
 import { VENUE_ORDER, VENUE_SPECS, venueFit } from '../core/engine/venue';
@@ -108,12 +108,12 @@ export function LeftPanel() {
                 ))}
               </div>
             </div>
-            <LengthControl label="Elevation above deck" units={u} value={wall.elevation} min={0} max={4000} step={50}
+            <LengthControl label="Elevation above deck" units={u} value={wall.elevation} min={0} max={Math.max(4000, wall.elevation)} step={50}
               hint={<>Bottom at {formatLength(L.origin[2], u, { precise: true })} AFF · top {formatLength(L.top, u, { precise: true })}</>}
               onChange={(v) => edit((p) => { p.ledWalls[wi].elevation = v; }, `led.${wall.id}.elev`)} />
-            <LengthControl label="Horizontal offset" units={u} value={wall.offsetX} min={-15000} max={15000} step={cab.width / 2}
+            <LengthControl label="Horizontal offset" units={u} value={wall.offsetX} min={Math.min(-15000, wall.offsetX)} max={Math.max(15000, wall.offsetX)} step={cab.width / 2}
               onChange={(v) => edit((p) => { p.ledWalls[wi].offsetX = v; }, `led.${wall.id}.x`)} />
-            <LengthControl label="Upstage of deck edge" units={u} value={wall.upstageGap} min={-3000} max={4000} step={50}
+            <LengthControl label="Upstage of deck edge" units={u} value={wall.upstageGap} min={Math.min(-3000, wall.upstageGap)} max={Math.max(4000, wall.upstageGap)} step={50}
               onChange={(v) => edit((p) => { p.ledWalls[wi].upstageGap = v; }, `led.${wall.id}.y`)} />
             <NumberControl label="Curve per joint" value={L.curveDeg} min={0} max={curveMax || 1} step={0.5} suffix="°" disabled={!curveMax}
               hint={curveMax ? <>Concave · product limit {curveMax}° · sagitta {formatLength(L.sagitta, u, { precise: true })}</> : 'Curving not documented for this cabinet'}
@@ -250,7 +250,12 @@ function AudienceSection() {
       <NumberControl label="Seats" value={p.count} min={SEAT_COUNT.min} max={SEAT_COUNT.max} step={SEAT_COUNT.step} disabled={off}
         hint={r ? <>{r.rows} rows · {r.sections} {r.sections === 1 ? 'section' : 'blocks'} · {formatLength(r.width, u)} × {formatLength(r.depth, u)}</> : undefined}
         onChange={(v) => set((s) => { s.count = v; }, 'seat.count')} />
-      <LengthControl label="Distance to stage" units={u} value={p.frontDistance} min={1500} max={10000} step={50} disabled={off}
+      {p.layout === 'radial' && (
+        <NumberControl label="Fan opening" value={p.fanDeg ?? FAN_DEG.default} min={FAN_DEG.min} max={FAN_DEG.max} step={5} suffix="°" disabled={off}
+          hint="How far the radial house wraps round the stage"
+          onChange={(v) => set((s) => { s.fanDeg = v; }, 'seat.fan')} />
+      )}
+      <LengthControl label="Distance to stage" units={u} value={p.frontDistance} min={1500} max={20000} step={50} disabled={off}
         hint="Deck edge to the front row, on the centreline"
         onChange={(v) => set((s) => { s.frontDistance = v; }, 'seat.front')} />
       <LengthControl label="Row spacing" units={u} value={p.rowPitch} min={760} max={1220} step={5} disabled={off}

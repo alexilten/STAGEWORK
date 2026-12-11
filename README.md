@@ -24,6 +24,7 @@ Requires Node 20+ (tested on 22). No backend, no paid services; Rhino export run
 
 ## Using it
 1. Pick a preset from the gallery in the toolbar: 21 presets in four categories (Tech & Brand, Concert & Touring, EDM & Festival, Cinematic & Immersive). See [docs/PRESETS.md](docs/PRESETS.md).
+   Or open a real show from **Projects** beside it (SAP Sapphire 2026 to start), or press **+** there to import your own 3D model and build over it. See [docs/PROJECTS.md](docs/PROJECTS.md).
 2. Drag sliders — stage and LED move in valid modular steps. Click any value to type an exact one (`12.5`, `40'6"`, `4500mm`); if it isn't buildable you'll see the nearest valid options.
 3. Orbit (drag), pan (right-drag), zoom (scroll). Views: **1** perspective · **2** front · **3** side · **4** plan · **5** iso · **6** house (stage + audience). **T** toggles Technical mode.
 4. Click an object to inspect its system; click again to inspect the single component. A selected LED wall, front truss or seating block shows axis handles: drag a handle to move along that axis (Alt for 1 mm steps).
@@ -43,6 +44,7 @@ Millimetres, Z up. Origin at floor level on the stage centreline at the downstag
 - [Research](docs/RESEARCH.md) — stage design landscape, hardware catalogue, sources & verification status
 - [Architecture](docs/ARCHITECTURE.md) — data model, pipeline, technology decisions, Rhino export plan, risks
 - [Preset library](docs/PRESETS.md) — the 21 presets, the engine features behind them, sources
+- [Projects and model import](docs/PROJECTS.md) — real shows built natively (SAP Sapphire 2026), underlays, importing and slimming 3D models
 - [Venue shells](docs/VENUES.md) — the ten venue types, section cut, rigging points and hoist loads
 - [Show mode](docs/SHOW.md) — audio-reactive looks on the screens and the rig: presets, clock, modulation, safety
 - [Roadmap & limitations](docs/ROADMAP.md)
