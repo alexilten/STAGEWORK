@@ -7,6 +7,8 @@ import { PresetPicker } from './PresetPicker';
 import { Segmented } from './controls';
 import { Icon } from './icons';
 import { MediaButton } from './MediaButton';
+import { ShowButton } from './ShowPanel';
+import { useShow } from '../show/store';
 import { glbMedia } from './media';
 import { projectForSave, useStore } from './store';
 
@@ -34,6 +36,7 @@ export function Toolbar({ onToast }: { onToast: (msg: string) => void }) {
       const views = { '1': 'perspective', '2': 'front', '3': 'side', '4': 'plan', '5': 'iso', '6': 'house' } as const;
       if (!mod && e.key in views) useStore.getState().setView(views[e.key as keyof typeof views]);
       if (e.key === 'Escape') useStore.getState().select(null);
+      if (!mod && e.key === ' ' && useShow.getState().active && (e.target as HTMLElement).tagName !== 'BUTTON' && (e.target as HTMLElement).tagName !== 'SELECT') { e.preventDefault(); void useShow.getState().toggle(); }
       if (e.key.startsWith('Arrow')) {
         const st = useStore.getState();
         const g = st.selection?.group;
@@ -69,6 +72,7 @@ export function Toolbar({ onToast }: { onToast: (msg: string) => void }) {
       <div className="tb-group">
         <PresetPicker onToast={onToast} />
         <MediaButton onToast={onToast} />
+        <ShowButton />
         <span className="tb-sep" />
         <button className="icon-btn" onClick={undo} disabled={!canUndo} title="Undo (⌘Z)"><Icon.undo /></button>
         <button className="icon-btn" onClick={redo} disabled={!canRedo} title="Redo (⇧⌘Z)"><Icon.redo /></button>

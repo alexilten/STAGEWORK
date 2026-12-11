@@ -33,7 +33,8 @@ Requires Node 20+ (tested on 22). No backend, no paid services; Rhino export run
 8. **Structure** and **Show elements** (left panel): ground-support roofs, a mother grid and delay towers; a DJ booth and an LED dome. **Audience** also covers a standing GA floor with barricade and raked stands with a C-value sightline check.
 9. **People**: the presenter is a detailed sculpted figure (it is who every camera look-up frames); the GA crowd uses seven light low-poly variants with distance levels of detail. Exports keep simple two-cylinder proxies, so CAD files stay small. The meshes are built offline by `scripts/people/` from the CC0 MakeHuman body.
 10. **Venue rigging**: in a rated venue, hoists snap to the rigging points and every point shows its load against its rating (amber loaded, red near or over).
-11. **Export → .3dm** (Rhino 8 or 7; whole stage or selected systems), GLB, FBX, DXF (open in AutoCAD and save as DWG), STEP solids, BOM CSV, or project JSON. Opening a STAGECRAFT .3dm in the app restores the parametric project. For native Rhino dimensions, also export **Rhino dimension script (.py)** and run it in Rhino with `RunPythonScript`.
+11. **Show** (toolbar): an audio-reactive preview ported from the OM Studio visualizer. Pick one of 12 show presets and press play (or **Space**): a generated look plays across every LED surface as one canvas, a synthesised soundscape (or your own track, tempo detected) drives it, and every lighting fixture in the design throws a beam, lens glow and floor pool that takes its colour from the screen in front of it and pulses and moves on the beat. A six-part cue arc (intro, build, drop, breakdown, final, outro) runs on the bar grid. **Screen media** keeps your own image or video on the screens and pumps it with the audio instead. See [docs/SHOW.md](docs/SHOW.md).
+12. **Export → .3dm** (Rhino 8 or 7; whole stage or selected systems), GLB, FBX, DXF (open in AutoCAD and save as DWG), STEP solids, BOM CSV, or project JSON. Opening a STAGECRAFT .3dm in the app restores the parametric project. For native Rhino dimensions, also export **Rhino dimension script (.py)** and run it in Rhino with `RunPythonScript`.
 
 ## Coordinate system
 Millimetres, Z up. Origin at floor level on the stage centreline at the downstage edge; +X house right, +Y upstage.
@@ -43,6 +44,7 @@ Millimetres, Z up. Origin at floor level on the stage centreline at the downstag
 - [Architecture](docs/ARCHITECTURE.md) — data model, pipeline, technology decisions, Rhino export plan, risks
 - [Preset library](docs/PRESETS.md) — the 21 presets, the engine features behind them, sources
 - [Venue shells](docs/VENUES.md) — the ten venue types, section cut, rigging points and hoist loads
+- [Show mode](docs/SHOW.md) — audio-reactive looks on the screens and the rig: presets, clock, modulation, safety
 - [Roadmap & limitations](docs/ROADMAP.md)
 
 People are derived from the [MakeHuman](http://www.makehumancommunity.org/) base mesh, targets and skeleton, released CC0.

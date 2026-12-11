@@ -7,6 +7,8 @@ import { RightPanel } from './RightPanel';
 import { useStore, type CameraView } from './store';
 import { Toolbar } from './Toolbar';
 import { CameraShot } from './CameraShot';
+import { ShowBar } from './ShowPanel';
+import { useShow } from '../show/store';
 import { PhoneApp } from './phone/PhoneApp';
 import { usePhone } from './phone/usePhone';
 
@@ -22,6 +24,8 @@ export function App() {
   const setView = useStore((s) => s.setView);
   const mode = useStore((s) => s.mode);
   useEffect(() => { document.body.dataset.mode = mode; }, [mode]);
+  const show = useShow((s) => s.active);
+  useEffect(() => { document.body.dataset.show = show ? '1' : '0'; }, [show]);
   const phone = usePhone();
   if (phone) return <PhoneApp />;
 
@@ -40,6 +44,7 @@ export function App() {
         <CameraButton />
       </div>
       <CameraShot />
+      <ShowBar />
       <Hud />
       <DragInfo />
       {toast && <div className="toast glass">{toast}</div>}
