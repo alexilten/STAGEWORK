@@ -507,3 +507,6 @@ export const PRESETS: Preset[] = [
 
 export const DEFAULT_PRESET = PRESETS[0];
 export const getPreset = (id: string) => PRESETS.find((p) => p.id === id) ?? DEFAULT_PRESET;
+
+/** building blocks shared with the project library (core/projects.ts) */
+export { base as baseProject, wall as ledWall, placed as placedWall };

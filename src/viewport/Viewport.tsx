@@ -9,6 +9,7 @@ import { useStore, type CameraView } from '../ui/store';
 import { StageModel } from './StageModel';
 import { DragController } from './DragController';
 import { Gizmo } from './Gizmo';
+import { Underlay } from './Underlay';
 import type { Annotation } from '../core/engine/types';
 import { resolveShot, shotFrame } from '../ui/shot';
 import { isPhone } from '../ui/phone/usePhone';
@@ -64,6 +65,7 @@ export function Viewport() {
         <DragGuides scene={scene} />
         <Gizmo />
       </group>
+      <Underlay />
 
       {/* shadow-catcher floor (ContactShadows accumulated stale shadows under postprocessing, which disables autoClear) */}
       <mesh rotation-x={-Math.PI / 2} position={[0, 0, -(b.min[1] + b.max[1]) / 2 * MM]} receiveShadow>

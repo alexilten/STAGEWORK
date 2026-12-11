@@ -125,7 +125,7 @@ export type SeatingLayout = 'block' | 'grid' | 'radial';
 export interface SeatingParams {
   enabled: boolean;
   layout: SeatingLayout;
-  /** target seat count, 250–5000 */
+  /** target seat count, 250–8000 */
   count: number;
   chairId: string;
   /** downstage edge of the deck → front of the first row */
@@ -139,6 +139,8 @@ export interface SeatingParams {
   seatsPerBlock: number;
   /** place the ADA wheelchair spaces and companion seats in the plan (else only report how many) */
   accessible?: boolean;
+  /** radial layout: how wide the fan opens, degrees (default 90; up to 180 for a wrap-round house) */
+  fanDeg?: number;
 }
 
 export const DEFAULT_SEATING: SeatingParams = {
@@ -385,6 +387,23 @@ export const DEFAULT_VENUE: VenueParams = {
   enabled: false, archetype: 'convention', width: 91440, depth: 128016, upstage: 3000, override: false, cut: { enabled: true, height: 1200 },
 };
 
+/**
+ * Underlay: a reference model drawn as a see-through ghost round the stage, such as the slimmed
+ * Rhino model a preset was measured from. glTF binary (.glb) in metres, Y-up, with the project's
+ * origin (floor, stage centreline, main-deck downstage edge). Display only: it is not part of the
+ * scene graph, so it never reaches an export, the BOM or a warning.
+ */
+export interface UnderlayParams {
+  name: string;
+  /** a path under the app's base URL (e.g. references/x.glb), an http(s) URL, or model:<id> for a model imported into this browser */
+  url: string;
+  /** 0–1 */
+  opacity: number;
+  /** alignment on top of the model's own origin: a move (mm, world X / Y / Z) and a turn about Z (degrees, + = anticlockwise in plan) */
+  offset?: [Mm, Mm, Mm];
+  rotationDeg?: number;
+}
+
 export interface Project {
   schema: typeof PROJECT_SCHEMA;
   version: number;
@@ -405,6 +424,7 @@ export interface Project {
   structure?: StructureParams;
   show?: ShowParams;
   venue?: VenueParams;
+  underlay?: UnderlayParams | null;
 }
 
 export function serializeProject(p: Project): string {

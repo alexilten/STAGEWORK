@@ -21,10 +21,12 @@ import type { Annotation, BlockDef, Part, SceneObject, Warning } from './types';
  * The local authority having jurisdiction always decides the final plan.
  */
 
-export const SEAT_COUNT = { min: 250, max: 5000, step: 250 } as const;
+export const SEAT_COUNT = { min: 250, max: 8000, step: 250 } as const;
 export const CROSS_AISLE_EVERY = 20;
 /** radial fan half-angle (a 90° fan) */
 export const RADIAL_HALF_ANGLE_DEG = 45;
+/** radial fan opening limits, degrees (whole fan) */
+export const FAN_DEG = { min: 60, max: 180, default: 90 } as const;
 
 const IN = 25.4;
 const CLEAR_MIN = 12 * IN;
@@ -186,7 +188,8 @@ function straight(p: SeatingParams, chair: Chair, ctx: SeatingContext, perSectio
 function radial(p: SeatingParams, chair: Chair, ctx: SeatingContext, perSection: number, rowPitch: Mm) {
   const cd = chair.depth;
   const fy = ctx.stageDepth / 2; // focus on the middle of the deck
-  const half = (RADIAL_HALF_ANGLE_DEG * Math.PI) / 180;
+  const fan = Math.min(FAN_DEG.max, Math.max(FAN_DEG.min, p.fanDeg ?? 2 * RADIAL_HALF_ANGLE_DEG));
+  const half = ((fan / 2) * Math.PI) / 180;
   const out: Seat[] = [];
   let r = 0, sectionsMax = 0, zoneSectors = 0;
   const R0 = fy + p.frontDistance + (ctx.apronDepth ?? 0);

@@ -18,7 +18,7 @@ export function App() {
   const showToast = useCallback((m: string) => {
     setToast(m);
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setToast(null), 2800);
+    timer.current = window.setTimeout(() => setToast(null), Math.min(12000, Math.max(2800, m.length * 45)));
   }, []);
   const view = useStore((s) => s.view);
   const setView = useStore((s) => s.setView);

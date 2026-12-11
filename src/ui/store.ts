@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { resolveScene, type SceneGraph } from '../core/engine/scene';
 import type { SystemKey } from '../core/engine/types';
 import { DEFAULT_PRESET, getPreset } from '../core/presets';
+import { getProject } from '../core/projects';
 import type { Project } from '../core/schema';
 import type { Shot } from './shot';
 
@@ -37,6 +38,9 @@ interface State {
   selection: Selection | null;
   hover: string | null;
   layers: Record<SystemKey, boolean>;
+  /** show the project's underlay model, when it has one */
+  showUnderlay: boolean;
+  toggleUnderlay: () => void;
   mode: ViewMode;
   view: CameraView;
   viewNonce: number;
@@ -67,11 +71,13 @@ interface State {
   addAsset: (id: string, data: string) => void;
 }
 
-const urlPreset = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('preset') : null;
-const initial = (urlPreset ? getPreset(urlPreset) : DEFAULT_PRESET).build();
+const query = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+const urlPreset = query?.get('preset');
+const urlProject = query?.get('project') ? getProject(query.get('project')!) : undefined;
+const initial = (urlProject ?? (urlPreset ? getPreset(urlPreset) : DEFAULT_PRESET)).build();
 const layersFor = (mode: ViewMode): Record<SystemKey, boolean> => ({
   decking: true, supports: mode === 'technical', finishes: true, ledCabinets: true, ledSupports: true,
-  rigging: true, structure: true, lighting: true, audio: true, scenic: true, seating: true, broadcast: true, dimensions: mode === 'technical', reference: true, venue: true,
+  rigging: true, structure: true, lighting: true, audio: true, scenic: true, seating: true, broadcast: true, dimensions: mode === 'technical', reference: true, venue: false,
 });
 
 export const useStore = create<State>((set, get) => ({
@@ -80,6 +86,8 @@ export const useStore = create<State>((set, get) => ({
   past: [], future: [], lastEditKey: null, lastEditAt: 0,
   selection: null, hover: null,
   layers: layersFor('presentation'),
+  showUnderlay: true,
+  toggleUnderlay: () => set({ showUnderlay: !get().showUnderlay }),
   mode: 'presentation',
   view: 'perspective', viewNonce: 0,
   activeWall: initial.ledWalls[0]?.id ?? '',
