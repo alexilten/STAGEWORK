@@ -20,5 +20,7 @@ export const Icon = {
   more: () => <svg width="16" height="16" viewBox="0 0 16 16" {...P}><circle cx="3.5" cy="8" r=".6" /><circle cx="8" cy="8" r=".6" /><circle cx="12.5" cy="8" r=".6" /></svg>,
   grid: () => <svg width="18" height="18" viewBox="0 0 16 16" {...P}><rect x="2" y="2" width="5" height="5" rx="1.2" /><rect x="9" y="2" width="5" height="5" rx="1.2" /><rect x="2" y="9" width="5" height="5" rx="1.2" /><rect x="9" y="9" width="5" height="5" rx="1.2" /></svg>,
   layers: () => <svg width="18" height="18" viewBox="0 0 16 16" {...P}><path d="M8 2 1.5 5.5 8 9l6.5-3.5z" /><path d="m1.5 8.2 6.5 3.5 6.5-3.5" /><path d="m1.5 10.9 6.5 3.5 6.5-3.5" /></svg>,
+  wave: () => <svg width="16" height="16" viewBox="0 0 16 16" {...P}><path d="M2 8h1.5M5 5v6M8 2.5v11M11 5.5v5M14 8h-1" /></svg>,
+  stop: () => <svg width="14" height="14" viewBox="0 0 16 16" {...P}><rect x="4" y="4" width="8" height="8" rx="1.2" fill="currentColor" /></svg>,
   target: () => <svg width="18" height="18" viewBox="0 0 16 16" {...P}><path d="M3 2.5 12.5 7 8.3 8.3 7 12.5z" /></svg>,
 };

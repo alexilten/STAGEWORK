@@ -10,6 +10,9 @@ import { beginDrag, isDragging } from './DragController';
 import { resolveMediaCanvas, type MediaRect } from '../core/engine/media';
 import { videoPlayer } from '../ui/media';
 import { People, usePeople } from './People';
+import { useShow } from '../show/store';
+import { showCanvasRect } from '../show/rig';
+import { getShowTarget } from './ShowRig';
 
 const BOX = new THREE.BoxGeometry(1, 1, 1);
 const CYL = new THREE.CylinderGeometry(1, 1, 1, 20, 1);
@@ -68,7 +71,9 @@ export function StageModel({ scene }: { scene: SceneGraph }) {
     return out;
   }, [visible, scene.blocks]);
 
-  const media = useScreenMedia(scene);
+  const screenMedia = useScreenMedia(scene);
+  const showMedia = useShowMedia(scene);
+  const media = showMedia ?? screenMedia;
   const leds = useMemo(() => scene.report.led.map((L) => ({
     L, objects: visible.filter((o) => o.group === `led:${L.id}` && o.system === 'ledCabinets'),
   })).filter((x) => x.objects.length), [scene, visible]);
@@ -91,7 +96,7 @@ export function StageModel({ scene }: { scene: SceneGraph }) {
     <group>
       {people && figures.length > 0 && <People objects={figures} meshes={people} />}
       {batches.map((b) => <InstancedBatch key={b.key + mode} batch={b} mode={mode} finish={finish} scenicFinish={scenicFinish} />)}
-      {leds.map(({ L, objects }) => <LedFaces key={L.id} id={L.id} cols={L.cols} rows={L.rows} w={L.cabinet.width} h={L.cabinet.height} objects={objects} mode={mode} media={L.surface === 'wall' ? media : null} />)}
+      {leds.map(({ L, objects }) => <LedFaces key={L.id} id={L.id} cols={L.cols} rows={L.rows} w={L.cabinet.width} h={L.cabinet.height} objects={objects} mode={mode} media={L.surface === 'wall' || showMedia ? media : null} grid={!!showMedia && L.surface !== 'wall'} />)}
     </group>
   );
 }
@@ -194,13 +199,10 @@ function InstancedBatch({ batch, mode, finish, scenicFinish }: { batch: Batch; m
   );
 }
 
-interface ScreenMedia { texture: THREE.Texture; rect: MediaRect }
+interface ScreenMedia { texture: THREE.Texture; rect: MediaRect; show?: boolean }
 
-/**
- * The screen content as a texture, plus where it lands in world X/Z for the current walls.
- * A video plays through a VideoTexture; one saved without its file shows its poster.
- */
-function useScreenMedia(scene: SceneGraph): ScreenMedia | null {
+/** The project's screen media as a texture (a video plays through a VideoTexture; one saved without its file shows its poster). */
+export function useMediaTexture() {
   const media = useStore((s) => s.project.media);
   const data = useStore((s) => (media ? s.assets[media.assetId] : undefined));
   const video = media?.kind === 'video';
@@ -220,6 +222,12 @@ function useScreenMedia(scene: SceneGraph): ScreenMedia | null {
   }, [src, video, data]);
   useEffect(() => { if (video && data) videoPlayer(data, loop); }, [video, data, loop]);
   useEffect(() => () => texture?.dispose(), [texture]);
+  return { texture, media };
+}
+
+/** The screen content as a texture, plus where it lands in world X/Z for the current walls. */
+function useScreenMedia(scene: SceneGraph): ScreenMedia | null {
+  const { texture, media } = useMediaTexture();
   return useMemo(() => {
     if (!texture || !media) return null;
     const c = resolveMediaCanvas(scene.report.led, media.width / media.height, media.fit);
@@ -227,7 +235,17 @@ function useScreenMedia(scene: SceneGraph): ScreenMedia | null {
   }, [texture, media, scene]);
 }
 
-function LedFaces({ id, cols, rows, w, h, objects, mode, media }: { id: string; cols: number; rows: number; w: number; h: number; objects: SceneObject[]; mode: ViewMode; media: ScreenMedia | null }) {
+/** In show mode every LED surface plays the show canvas: walls by their front projection, floors and ceilings by their own grid. */
+function useShowMedia(scene: SceneGraph): ScreenMedia | null {
+  const active = useShow((s) => s.active);
+  return useMemo(() => {
+    const c = active ? showCanvasRect(scene.report.led) : null;
+    const rect = c ? { cx: c.x0 + c.width / 2, cz: c.z0 + c.height / 2, width: c.width, height: c.height } : { cx: 0, cz: 0, width: 1, height: 1 };
+    return active ? { texture: getShowTarget().texture, rect, show: true } : null;
+  }, [active, scene]);
+}
+
+function LedFaces({ id, cols, rows, w, h, objects, mode, media, grid }: { id: string; cols: number; rows: number; w: number; h: number; objects: SceneObject[]; mode: ViewMode; media: ScreenMedia | null; grid: boolean }) {
   const ref = useRef<THREE.InstancedMesh>(null!);
   const material = useMemo(() => makeLedFaceMaterial(), []);
   const selection = useStore((s) => s.selection);
@@ -254,16 +272,18 @@ function LedFaces({ id, cols, rows, w, h, objects, mode, media }: { id: string; 
   }, [objects, geom, w, h, cols, rows, material]);
 
   useLayoutEffect(() => {
-    material.uniforms.uTech.value = mode === 'technical' ? 1 : 0;
+    // the show always plays in colour, whatever the view mode
+    material.uniforms.uTech.value = mode === 'technical' && !media?.show ? 1 : 0;
     material.uniforms.uSelected.value = selection?.group === `led:${id}` ? 1 : 0;
-  }, [mode, selection, id, material]);
+  }, [mode, selection, id, material, media]);
 
   useLayoutEffect(() => {
     const u = material.uniforms;
     u.uHasMap.value = media ? 1 : 0;
     u.uMap.value = media?.texture ?? null;
+    u.uUseGrid.value = grid ? 1 : 0;
     if (media) { const r = media.rect; u.uRect.value.set(r.cx - r.width / 2, r.cz - r.height / 2, r.width, r.height); }
-  }, [media, material]);
+  }, [media, material, grid]);
 
   useFrame((_, dt) => { material.uniforms.uTime.value += dt; });
 

@@ -1,6 +1,6 @@
 import { CameraControls, Environment, Grid, Html, Lightformer, Line } from '@react-three/drei';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { EffectComposer, N8AO, SMAA } from '@react-three/postprocessing';
+import { Bloom, EffectComposer, N8AO, SMAA } from '@react-three/postprocessing';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import type { SceneGraph } from '../core/engine/scene';
@@ -12,6 +12,8 @@ import { Gizmo } from './Gizmo';
 import type { Annotation } from '../core/engine/types';
 import { resolveShot, shotFrame } from '../ui/shot';
 import { isPhone } from '../ui/phone/usePhone';
+import { ShowLayer } from './ShowRig';
+import { useShow } from '../show/store';
 
 /** World is mm, Z-up (see core/schema.ts). three.js is Y-up metres → one wrapping transform. */
 const WORLD_ROTATION = new THREE.Euler(-Math.PI / 2, 0, 0);
@@ -24,6 +26,10 @@ export function Viewport() {
   const select = useStore((s) => s.select);
   const dims = useStore((s) => s.layers.dimensions);
   const tech = mode === 'technical';
+  // show mode: the room goes to show dark (the house slider leaves a little work light) and the rig takes over
+  const show = useShow((s) => s.active);
+  const house = useShow((s) => s.house);
+  const room = show ? house : 1;
   const b = scene.bounds;
   const span = Math.max(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]) * MM;
 
@@ -36,14 +42,14 @@ export function Viewport() {
       gl={{ antialias: true, toneMapping: THREE.NeutralToneMapping, toneMappingExposure: 1.0, preserveDrawingBuffer: true }}
       onPointerMissed={() => select(null)}
     >
-      <color attach="background" args={[tech ? '#f6f6f8' : '#f3f3f5']} />
-      <hemisphereLight args={['#ffffff', '#e9e6e1', tech ? 1.4 : 0.55]} />
+      <color attach="background" args={[show ? '#060609' : tech ? '#f6f6f8' : '#f3f3f5']} />
+      <hemisphereLight args={['#ffffff', '#e9e6e1', (tech ? 1.4 : 0.55) * room]} />
       <directionalLight
-        position={[-9, 22, 16]} intensity={tech ? 0.9 : 2.1} castShadow
+        position={[-9, 22, 16]} intensity={(tech ? 0.9 : 2.1) * room} castShadow
         shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.02}
         shadow-camera-left={-span} shadow-camera-right={span} shadow-camera-top={span} shadow-camera-bottom={-span} shadow-camera-far={120}
       />
-      <Environment resolution={256} frames={1}>
+      <Environment resolution={256} frames={1} environmentIntensity={show ? 0.015 + 0.6 * house : 1}>
         <Lightformer form="rect" intensity={3} position={[0, 12, 2]} rotation-x={Math.PI / 2} scale={[30, 10, 1]} />
         <Lightformer form="rect" intensity={1.4} position={[-18, 5, 8]} rotation-y={Math.PI / 2} scale={[24, 4, 1]} />
         <Lightformer form="rect" intensity={1.4} position={[18, 5, 8]} rotation-y={-Math.PI / 2} scale={[24, 4, 1]} />
@@ -53,6 +59,7 @@ export function Viewport() {
 
       <group rotation={WORLD_ROTATION} scale={MM}>
         <StageModel scene={scene} />
+        <ShowLayer scene={scene} />
         {dims ? <Dimensions items={scene.annotations} /> : <SelectionDims scene={scene} />}
         <DragGuides scene={scene} />
         <Gizmo />
@@ -61,9 +68,9 @@ export function Viewport() {
       {/* shadow-catcher floor (ContactShadows accumulated stale shadows under postprocessing, which disables autoClear) */}
       <mesh rotation-x={-Math.PI / 2} position={[0, 0, -(b.min[1] + b.max[1]) / 2 * MM]} receiveShadow>
         <planeGeometry args={[span * 6, span * 6]} />
-        <shadowMaterial transparent opacity={tech ? 0.1 : 0.2} color="#23232b" />
+        <shadowMaterial transparent opacity={show ? 0 : tech ? 0.1 : 0.2} color="#23232b" />
       </mesh>
-      {tech && (
+      {tech && !show && (
         <Grid position={[0, 0, 0]} args={[200, 200]} cellSize={1} sectionSize={5} cellThickness={0.5} sectionThickness={0.9}
           cellColor="#d9d9de" sectionColor="#bdbdc6" fadeDistance={70} fadeStrength={1.6} infiniteGrid />
       )}
@@ -71,6 +78,7 @@ export function Viewport() {
       <DragController />
       <EffectComposer multisampling={0} enableNormalPass={false}>
         <N8AO aoRadius={0.9} intensity={tech ? 1.2 : 2.4} distanceFalloff={0.6} halfRes color="#1a1a22" />
+        {show ? <Bloom intensity={0.6} luminanceThreshold={0.9} luminanceSmoothing={0.2} mipmapBlur /> : <></>}
         <SMAA />
       </EffectComposer>
     </Canvas>

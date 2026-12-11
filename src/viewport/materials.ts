@@ -145,6 +145,8 @@ export function makeLedFaceMaterial() {
       uMap: { value: null as THREE.Texture | null },
       uHasMap: { value: 0 },
       uRect: { value: new THREE.Vector4(0, 0, 1, 1) },
+      // show mode: floor / ceiling LED samples the show canvas by its own cabinet grid
+      uUseGrid: { value: 0 },
     },
     vertexShader: /* glsl */ `
       attribute vec2 aCell;
@@ -159,7 +161,7 @@ export function makeLedFaceMaterial() {
     fragmentShader: /* glsl */ `
       varying vec2 vUv; varying vec2 vG; varying vec2 vXZ;
       uniform vec2 uGrid; uniform float uTime; uniform float uTech; uniform float uSelected; uniform vec3 uAccent;
-      uniform sampler2D uMap; uniform float uHasMap; uniform vec4 uRect;
+      uniform sampler2D uMap; uniform float uHasMap; uniform vec4 uRect; uniform float uUseGrid;
       float blob(vec2 p, vec2 c, float r) { return exp(-dot(p - c, p - c) / (r * r)); }
       void main() {
         float aspect = uGrid.x / max(uGrid.y, 1.0);
@@ -171,7 +173,7 @@ export function makeLedFaceMaterial() {
         col += vec3(1.00, 0.58, 0.36) * 0.45 * blob(p, vec2(aspect * (0.52 + 0.12 * sin(t * 1.3)), 0.12), 0.30);
         col = col / (1.0 + col * 0.6);
         if (uHasMap > 0.5) {
-          vec2 m = (vXZ - uRect.xy) / uRect.zw;
+          vec2 m = uUseGrid > 0.5 ? vG : (vXZ - uRect.xy) / uRect.zw;
           float inside = step(0.0, m.x) * step(m.x, 1.0) * step(0.0, m.y) * step(m.y, 1.0);
           vec4 tx = texture2D(uMap, clamp(m, 0.0, 1.0));
           col = vec3(0.008, 0.009, 0.012) + tx.rgb * tx.a * inside; // transparent logo areas read as black LED

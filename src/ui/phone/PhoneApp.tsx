@@ -8,6 +8,7 @@ import { PresetPicker } from '../PresetPicker';
 import { MediaButton } from '../MediaButton';
 import { CameraShot } from '../CameraShot';
 import { ExportMenu, openProjectFile } from '../Toolbar';
+import { PhoneShowRow } from '../ShowPanel';
 import { exportProject } from '../../export/browser';
 import { projectForSave, useStore, type CameraView } from '../store';
 import { AccordionContext } from './usePhone';
@@ -105,6 +106,7 @@ function PhoneMenu({ onClose, onToast }: { onClose: () => void; onToast: (m: str
         <Segmented size="sm" value={project.units} onChange={(v) => edit((p) => { p.units = v; })} options={[{ value: 'metric', label: 'm' }, { value: 'imperial', label: 'ft' }]} />
       </div>
       <div className="phone-menu-row"><span>Screen media</span><MediaButton onToast={onToast} /></div>
+      <PhoneShowRow />
       <div className="menu-sep" />
       <input ref={fileRef} type="file" accept=".json,.3dm" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) openProjectFile(f, load, onToast); e.target.value = ''; onClose(); }} />
       <button className="menu-item" onClick={() => fileRef.current?.click()}><span className="mi"><Icon.open /> Open project</span></button>
